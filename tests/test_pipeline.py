@@ -108,6 +108,24 @@ def test_same_name_in_two_folders_fails_the_second(m, tmp_path):
     assert [r.status for r in results] == ["done", "failed"] and "같은 이름" in results[1].message
 
 
+def test_same_name_below_one_folder_keeps_both_with_their_paths(m, tmp_path):
+    top = tmp_path / "in"
+    top.mkdir()
+    for sub in ("가", "b"):
+        pdf(top / sub)
+    out = tmp_path / "o"
+    results = run(m, [top], out, merged=True)
+    assert sorted((r.name, r.status) for r in results) == [("b/a.pdf", "done"), ("가/a.pdf", "done")]
+    assert (out / "assets" / "가" / "a.pdf" / "_page_2_Picture_1.jpeg").is_file()
+    md = out / "가" / "a.pdf.md"
+    link = md.read_text(encoding="utf-8").split("](")[1].split(")")[0]
+    from urllib.parse import unquote
+    assert (md.parent / unquote(link)).is_file()
+    assert "](../assets" not in (out / "ALL.md").read_text(encoding="utf-8")
+    assert all(r.status == "skipped" for r in run(m, [top], out))
+    assert "b/a.pdf.md" in (out / "INDEX.md").read_text(encoding="utf-8")
+
+
 def test_hwp_and_office(m, tmp_path):
     hwp = pdf(tmp_path / "in", "b.hwp", text="본문")
     docx = tmp_path / "in" / "c.docx"

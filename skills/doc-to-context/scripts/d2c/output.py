@@ -49,7 +49,7 @@ def read_record(out: Path, name: str) -> dict | None:
 
 def records(out: Path) -> list[dict]:
     folder = out / "records"
-    found = [read_record(out, p.name[:-5]) for p in sorted(folder.glob("*.json"))] if folder.is_dir() else []
+    found = [read_record(out, p.relative_to(folder).as_posix()[:-5]) for p in sorted(folder.rglob("*.json"))] if folder.is_dir() else []
     return [r for r in found if r]
 
 
@@ -61,6 +61,7 @@ def is_current(out: Path, name: str, sha: str, option: str) -> bool:
 
 def _body(name: str, doc: Document, images: Path | None, keep_images: bool, out: Path) -> str:
     assets = out / "assets" / name
+    up = "../" * name.count("/")
     shutil.rmtree(assets, ignore_errors=True)
 
     def fix(match: re.Match) -> str:
@@ -70,7 +71,7 @@ def _body(name: str, doc: Document, images: Path | None, keep_images: bool, out:
             return "" if not keep_images else match.group(0)
         assets.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, assets / source.name)
-        return f"![{alt}](assets/{quote(name)}/{quote(source.name)})"
+        return f"![{alt}]({up}assets/{quote(name)}/{quote(source.name)})"
 
     parts = []
     many = len(doc.pages) > 1
@@ -113,5 +114,6 @@ def write_all(out: Path) -> None:
     for r in sorted(records(out), key=lambda r: r["output"]):
         md = out / r["output"]
         if md.is_file():
-            parts.append(f"# {r['output'][:-3]}\n\n{md.read_text(encoding='utf-8').strip()}\n")
+            text = md.read_text(encoding="utf-8").replace("](" + "../" * r["output"].count("/") + "assets/", "](assets/")
+            parts.append(f"# {r['output'][:-3]}\n\n{text.strip()}\n")
     _write(out / "ALL.md", "\n---\n\n".join(parts))

@@ -150,7 +150,7 @@ def test_installing_hwp_tool_and_marker_makes_both_findable_and_runs_smoke_check
     assert detect.find_hwp_tool(world.cfg) is not None
     assert "점검 통과" in capsys.readouterr().out
     pins = " ".join(" ".join(c) for c in world.installs())
-    assert "marker-pdf==2.2.0" in pins and "requirements.txt" in pins
+    assert "marker-pdf==2.2.0" in pins and "olefile" in pins and "pymupdf" not in pins.lower()
 
 
 def test_second_run_skips_everything(world, capsys):
@@ -243,7 +243,7 @@ def test_pip_is_used_when_uv_is_absent(world, monkeypatch):
 
     monkeypatch.setattr(se, "_run", run)
     assert se.run(world.cfg, ["hwp-tool"], yes=True) == 0
-    assert any(c[1:5] == ["-m", "pip", "install", "-r"] for c in seen)
+    assert any(c[1:4] == ["-m", "pip", "install"] and "olefile==0.47" in c for c in seen)
 
 
 def test_without_uv_or_python_it_says_what_to_install_and_changes_nothing(world, monkeypatch, capsys):

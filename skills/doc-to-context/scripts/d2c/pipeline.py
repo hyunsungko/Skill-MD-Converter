@@ -26,22 +26,22 @@ class Result:
     warnings: list[str] = field(default_factory=list)
 
 
-def collect(paths: list[Path], out: Path) -> list[Path]:
-    """Files as given; folders are walked. Anything inside the output folder and Office lock files are left out."""
-    found: list[Path] = []
+def collect(paths: list[Path], out: Path) -> list[tuple[Path, str]]:
+    """(file, name in the output). A file found in a folder is named by its path below that folder. Anything inside the output folder and Office lock files are left out."""
+    found: list[tuple[Path, str]] = []
     out = out.resolve()
     for p in paths:
         if p.is_dir():
-            found += sorted(f for f in p.rglob("*") if f.is_file() and f.suffix.lower() in SUPPORTED
+            found += sorted((f, f.relative_to(p).as_posix()) for f in p.rglob("*") if f.is_file() and f.suffix.lower() in SUPPORTED
                             and not f.name.startswith("~$") and out not in f.resolve().parents)
         else:
-            found.append(p)
+            found.append((p, p.name))
     seen, unique = set(), []
-    for f in found:
+    for f, name in found:
         key = f.resolve()
         if key not in seen:
             seen.add(key)
-            unique.append(f)
+            unique.append((f, name))
     return unique
 
 
@@ -88,8 +88,7 @@ def _read(cfg: Config, src: Path, engine: str, work: Path, log) -> tuple[Documen
     return Document(doc.pages, doc.warnings + _blank_page_warning(doc)), images
 
 
-def convert_one(cfg: Config, src: Path, out: Path, engine: str, images: bool, force: bool, log) -> Result:
-    name = src.name
+def convert_one(cfg: Config, src: Path, name: str, out: Path, engine: str, images: bool, force: bool, log) -> Result:
     if src.suffix.lower() not in SUPPORTED:
         return Result(name, str(src), "failed", f"지원하지 않는 형식입니다({src.suffix or '확장자 없음'})")
     sha = output.sha256_file(src)
@@ -115,13 +114,13 @@ def convert_all(cfg: Config, paths: list[Path], out: Path, engine: str = "auto",
     files = collect(paths, out)
     results: list[Result] = []
     owner: dict[str, Path] = {}
-    for src in files:
-        previous = owner.setdefault(src.name, src.resolve())
+    for src, name in files:
+        previous = owner.setdefault(name.casefold(), src.resolve())
         if previous != src.resolve():
-            results.append(Result(src.name, str(src), "failed",
+            results.append(Result(name, str(src), "failed",
                                   f"같은 이름의 파일이 둘 있습니다({previous}). 하나를 옮기거나 이름을 바꿔 따로 변환하십시오"))
             continue
-        results.append(convert_one(cfg, src, out, engine, images, force, log))
+        results.append(convert_one(cfg, src, name, out, engine, images, force, log))
     if output.records(out):
         output.write_index(out)
     if merged and output.records(out):

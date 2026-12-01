@@ -48,6 +48,9 @@ GRANITE_OTHERS = ["transformers==5.24.1", "docling-core==2.108.0", "accelerate",
 CUDA_INDEX = "https://download.pytorch.org/whl/cu128"
 CPU_INDEX = "https://download.pytorch.org/whl/cpu"
 
+# Only what `read` imports: hwp-tool's own requirements.txt adds PyMuPDF (AGPL) on Windows for writing checks.
+HWP_PINS = ["lxml>=5,<7", "olefile==0.47", "pillow>=10,<14"]
+
 NAMES = ("hwp-tool", "marker", "granite")
 ALIASES = {"hwp_tool": "hwp-tool", "hwp": "hwp-tool"}
 PROFILES = {"light": ("hwp-tool", "marker"), "full": ("hwp-tool", "marker", "granite")}
@@ -263,7 +266,7 @@ RIGHT = {"marker": _marker_right, "granite": _granite_right, "hwp-tool": _hwp_ri
 DOWNLOADS = {
     "hwp-tool": [
         f"GitHub 보관 파일 hyunsungko/hwp-tool 0.1.4 (고정 커밋 {HWP_COMMIT[:7]}, 약 9 MB)",
-        "PyPI 패키지: hwp-tool의 requirements.txt 그대로 (lxml, olefile, pillow. Windows는 pywin32, pdfplumber, pymupdf 추가)",
+        "PyPI 패키지: lxml, olefile, pillow (읽기에 쓰는 것만)",
     ],
     "marker": [
         f"PyPI 패키지 marker-pdf {MARKER_VERSION}와 의존 패키지 (PyTorch 포함, 약 1 GB)",
@@ -275,7 +278,7 @@ DOWNLOADS = {
     ],
 }
 LICENCES = {
-    "hwp-tool": ["hwp-tool: MIT", "Windows에서 함께 깔리는 PyMuPDF는 AGPL-3.0 (hwp-tool은 쓰기 검사에만 쓰고, 읽기에는 쓰지 않습니다)"],
+    "hwp-tool": ["hwp-tool: MIT"],
     "marker": [
         "Marker 코드: Apache-2.0",
         "Marker 모델 가중치: 수정된 OpenRAIL-M. 매출 또는 투자 유치액이 US$5M를 넘는 조직은 쓸 수 없고, 제작사와 경쟁하는 제품에도 쓸 수 없습니다.",
@@ -350,7 +353,7 @@ def _install_hwp(ctx: Context) -> list[str]:
         os.replace(tmp, src)
     python = ctx.make_venv(folder / ".venv")
     say("  의존 패키지 설치 중")
-    ctx.pip(python, ["-r", str(src / "requirements.txt")], "hwp-tool 의존 패키지 설치")
+    ctx.pip(python, HWP_PINS, "hwp-tool 의존 패키지 설치")
     script = detect.hwp_tool_script(ctx.cfg)
     sample = script.parent / "data" / "caption_table.hwp"
     out = folder / "smoke.md.tmp"
