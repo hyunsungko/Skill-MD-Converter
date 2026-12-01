@@ -37,7 +37,7 @@ The items below are the requirements the engine makers wrote in their own docume
 
 **What this project itself needs**
 - Python 3.10 or newer to run the script. `scripts/` uses only the standard library.
-- To install engines with `setup`, you need uv or a Python 3.10 to 3.13. If you have neither, `doctor` and `setup` say so.
+- To install engines with `setup`, you need uv or a Python 3.11 to 3.13. If you have neither, `doctor` and `setup` say so.
 - Installing downloads from GitHub, PyPI, and Hugging Face over the internet.
 - granite-docling needs an NVIDIA GPU. Just before it starts, at least 14000 MiB of GPU memory must be free, and `setup granite` installs only when the GPU's total memory is 14000 MiB or more.
 - Office files (`.docx`, `.pptx`, `.xlsx`) need Chrome, Edge, or Chromium.
@@ -252,7 +252,7 @@ To use an engine that is already installed, write its path in `config.json`. The
 Run `doctor` to see which engine is missing. Install it with `setup ENGINE_NAME`, or write the path of an engine you already have in `paths` in `config.json`.
 
 **It says the install tool is missing**
-`setup` needs uv (https://docs.astral.sh/uv/) or Python 3.10 to 3.13 to make a virtual environment for each engine. Install one and run it again.
+`setup` needs uv (https://docs.astral.sh/uv/) or Python 3.11 to 3.13 to make a virtual environment for each engine. Install one and run it again.
 
 **GPU memory is short**
 Just before granite-docling starts, the tool checks the free GPU memory. If it is below 14000 MiB, granite-docling does not start and the message shows the numbers it found. In automatic mode, table pages stay with the Marker result and the result says so. If you set `--engine granite` yourself, the run ends with an error. Close other programs that use the GPU and run again.

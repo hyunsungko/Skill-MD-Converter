@@ -11,7 +11,7 @@ from .config import Config
 
 IS_WINDOWS = os.name == "nt"
 MARKER_FILE = "installed.json"
-VENV_PYTHONS = ("3.12", "3.11", "3.13", "3.10")
+VENV_PYTHONS = ("3.12", "3.11", "3.13")
 
 
 @dataclass(frozen=True)
@@ -204,12 +204,12 @@ def _python_version(exe: str) -> tuple[int, int] | None:
 
 
 def find_venv_python() -> Path | None:
-    """A Python 3.10-3.13 that is already on this machine (used when uv is absent)."""
+    """A Python 3.11-3.13 that is already on this machine (used when uv is absent)."""
     names = [f"python{v}" for v in VENV_PYTHONS] + ["python3", "python"]
     candidates = [Path(sys.executable)] + [p for p in (_which(n) for n in names) if p]
     for exe in candidates:
         version = _python_version(str(exe))
-        if version and (3, 10) <= version <= (3, 13):
+        if version and (3, 11) <= version <= (3, 13):
             return exe
     return None
 

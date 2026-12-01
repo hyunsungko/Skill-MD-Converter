@@ -28,6 +28,9 @@ HWP_SIZE = 8687661
 HWP_SHA256 = "7e1e916327a8b99893bf078d2769f40cd1a4a12a391f420ac5ff4fbc204bc4b2"
 
 MARKER_VERSION = "2.2.0"
+# The combination that was tested. Marker leaves these open, and a newer set has broken an older Marker before.
+MARKER_PINS = [f"marker-pdf=={MARKER_VERSION}", "indra-ocr==1.2.0", "surya-ocr==0.23.0", "pdftext==0.7.1",
+               "torch==2.15.0", "torchvision==0.29.2", "transformers==5.24.1", "markdownify==1.2.4"]
 
 GRANITE_REPO = "ibm-granite/granite-docling-v2-2b"
 GRANITE_REVISION = "1a542535d21bf6cc423f9b0fa96e94641b65217a"
@@ -56,7 +59,7 @@ ALIASES = {"hwp_tool": "hwp-tool", "hwp": "hwp-tool"}
 PROFILES = {"light": ("hwp-tool", "marker"), "full": ("hwp-tool", "marker", "granite")}
 
 NEEDED_MIB = {"hwp-tool": 600, "marker": 3000, "granite": 14000}
-VENV_VERSIONS = ("3.12", "3.11", "3.13", "3.10")
+VENV_VERSIONS = ("3.12", "3.11", "3.13")
 
 
 class SetupError(Exception):
@@ -198,7 +201,7 @@ class Context:
             raise SetupError(
                 "설치 도구가 없습니다. 다음 중 하나를 먼저 설치하세요.\n"
                 "  - uv (https://docs.astral.sh/uv/) 권장\n"
-                "  - Python 3.10~3.13 (venv와 pip 포함)"
+                "  - Python 3.11~3.13 (venv와 pip 포함)"
             )
 
     def make_venv(self, venv: Path) -> Path:
@@ -398,8 +401,8 @@ def _install_marker(ctx: Context) -> list[str]:
     say("  패키지 설치 중 (몇 분 걸릴 수 있습니다)")
     cpu_torch = sys.platform.startswith("linux") and ctx.gpu is None
     if cpu_torch:
-        ctx.pip(python, ["torch"], "PyTorch(CPU용) 설치", indexes=[CPU_INDEX])
-    ctx.pip(python, [f"marker-pdf=={MARKER_VERSION}"], "marker-pdf 설치")
+        ctx.pip(python, ["torch==2.15.0", "torchvision==0.29.2"], "PyTorch(CPU용) 설치", indexes=[CPU_INDEX])
+    ctx.pip(python, MARKER_PINS, "marker-pdf 설치")
     exe = detect.venv_script(folder / ".venv", "marker_single")
     code, text = _run([str(exe), "--help"], ctx.env, timeout=300)
     if code != 0 or "Usage" not in text:

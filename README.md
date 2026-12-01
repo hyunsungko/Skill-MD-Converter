@@ -37,7 +37,7 @@ PDF, Office, 한글(HWP) 문서를 AI가 읽기 쉬운 Markdown으로 바꿉니�
 
 **이 프로젝트가 직접 필요로 하는 것**
 - 스크립트를 돌리는 Python 3.10 이상. `scripts/`는 표준 라이브러리만 씁니다.
-- `setup`으로 엔진을 설치하려면 uv 또는 Python 3.10~3.13 중 하나가 있어야 합니다. 둘 다 없으면 `doctor`와 `setup`이 그렇게 알려 줍니다.
+- `setup`으로 엔진을 설치하려면 uv 또는 Python 3.11~3.13 중 하나가 있어야 합니다. 둘 다 없으면 `doctor`와 `setup`이 그렇게 알려 줍니다.
 - 설치할 때 인터넷으로 GitHub, PyPI, Hugging Face에서 받습니다.
 - granite-docling은 NVIDIA GPU가 필요합니다. 시작 직전에 GPU 빈 메모리가 14000 MiB 이상이어야 하고, `setup granite`는 GPU 전체 메모리가 14000 MiB 이상일 때만 설치합니다.
 - Office 파일(`.docx`, `.pptx`, `.xlsx`)에는 Chrome, Edge, Chromium 중 하나가 있어야 합니다.
@@ -252,7 +252,7 @@ AI_Context/
 `doctor`를 실행해서 어떤 엔진이 없는지 봅니다. `setup 엔진이름`으로 설치하거나, `config.json`의 `paths`에 이미 있는 엔진의 경로를 적습니다.
 
 **설치 도구가 없다고 나옵니다**
-`setup`은 uv(https://docs.astral.sh/uv/) 또는 Python 3.10~3.13이 있어야 엔진용 가상환경을 만듭니다. 하나를 설치한 뒤 다시 실행하십시오.
+`setup`은 uv(https://docs.astral.sh/uv/) 또는 Python 3.11~3.13이 있어야 엔진용 가상환경을 만듭니다. 하나를 설치한 뒤 다시 실행하십시오.
 
 **GPU 메모리가 모자랍니다**
 granite-docling을 시작하기 직전에 남은 GPU 메모리를 확인합니다. 14000 MiB보다 적으면 시작하지 않고 확인한 수치를 알려 줍니다. 자동 모드에서는 표 페이지를 Marker 결과로 남기고 결과에 적습니다. `--engine granite`를 직접 지정했다면 오류로 끝납니다. GPU를 쓰는 다른 프로그램을 닫고 다시 실행하십시오.

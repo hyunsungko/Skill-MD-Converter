@@ -73,7 +73,7 @@ def build_report(cfg: Config) -> dict:
 
     problems = []
     if not uv and not py:
-        problems.append("설치 도구가 없습니다. uv(https://docs.astral.sh/uv/) 또는 Python 3.10~3.13 중 하나를 먼저 설치해야 setup 이 됩니다.")
+        problems.append("설치 도구가 없습니다. uv(https://docs.astral.sh/uv/) 또는 Python 3.11~3.13 중 하나를 먼저 설치해야 setup 이 됩니다.")
     if missing and needed > (free := _free_mib(cfg.home)):
         problems.append(f"디스크 공간이 모자랍니다. 필요 약 {needed} MB, 남은 공간 {free} MB.")
 
@@ -129,7 +129,7 @@ def _yes(v) -> str:
 def render(r: dict) -> str:
     e = r["environment"]
     lines = ["== 이 컴퓨터 =="]
-    lines.append(f"Python: {e['python']['running']}" + ("" if e["python"]["venv_ready"] else " (3.10~3.13 인터프리터는 못 찾음)" if not e["uv"] else ""))
+    lines.append(f"Python: {e['python']['running']}" + ("" if e["python"]["venv_ready"] else " (3.11~3.13 인터프리터는 못 찾음)" if not e["uv"] else ""))
     lines.append(f"uv: {_yes(e['uv'])}")
     g = e["nvidia_gpu"]
     lines.append(f"NVIDIA GPU: {g['name']}, 메모리 {g['total_mib']} MiB 중 빈 것 {g['free_mib']} MiB" if g else "NVIDIA GPU: 없음")
