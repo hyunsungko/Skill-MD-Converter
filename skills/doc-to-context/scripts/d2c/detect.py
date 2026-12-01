@@ -81,7 +81,7 @@ def find_marker(cfg: Config) -> Path | None:
     exe = venv_script(folder / ".venv", "marker_single")
     if exe.is_file() and installed_marker(folder).is_file():
         return exe
-    return _which("marker_single")
+    return None  # a marker_single on PATH may be another version: config.json is how to point at one
 
 
 def find_granite(cfg: Config) -> Granite | None:

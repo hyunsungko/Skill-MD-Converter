@@ -48,14 +48,14 @@ def test_marker_path_in_config_wins_and_a_wrong_one_is_not_replaced_by_a_guess(t
     assert detect.find_marker(cfg_at(tmp_path / "home", marker=tmp_path / "gone")) is None
 
 
-def test_marker_on_path_is_found(tmp_path, monkeypatch):
+def test_a_marker_on_path_of_unknown_version_is_not_used(tmp_path, monkeypatch):
     bin_dir = tmp_path / "bin"
     name = "marker_single.bat" if os.name == "nt" else "marker_single"
     exe = touch(bin_dir / name)
     exe.chmod(0o755)
     monkeypatch.setenv("PATH", str(bin_dir))
     found = detect.find_marker(cfg_at(tmp_path / "home"))
-    assert found is not None and found.name.lower() == name
+    assert found is None
 
 
 def test_granite_needs_the_environment_the_model_and_the_finished_mark(tmp_path):

@@ -29,7 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("--json", action="store_true", help="JSON으로 냅니다")
 
     s = sub.add_parser("setup", help="고른 엔진만 설치합니다")
-    s.add_argument("names", nargs="*", help="설치할 엔진 이름(없으면 목록만 보여 줍니다)")
+    s.add_argument("names", nargs="*", help="light, full, 또는 hwp-tool marker granite 가운데 고른 것")
     s.add_argument("--remove", action="store_true", help="설치한 엔진의 폴더를 지웁니다")
     s.add_argument("--yes", action="store_true", help="묻지 않고 설치합니다")
 
@@ -92,6 +92,8 @@ def cmd_status(args) -> int:
             state = "원본이 바뀜(다시 변환 필요)"
         elif r["version"] != output.__version__:
             state = "도구 버전이 바뀜(다시 변환 필요)"
+        elif not (args.output / r["output"]).is_file():
+            state = "결과 파일이 없음(다시 변환 필요)"
         else:
             state = "최신"
         print(f"{r['output'][:-3]}: {state}, {len(r['pages'])}쪽" + (f", 주의 {len(r['warnings'])}건" if r["warnings"] else ""))

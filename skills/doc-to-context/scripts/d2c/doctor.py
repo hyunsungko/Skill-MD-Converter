@@ -68,8 +68,8 @@ def build_report(cfg: Config) -> dict:
         "Marker 가 없습니다" if not marker else "Chrome 이나 Edge 같은 브라우저를 찾지 못했습니다",
         "setup marker 로 설치" if not marker else "Chrome, Edge, Chromium 중 하나 설치")
     add("DOC, PPT, XLS", marker is not None and soffice is not None, "LibreOffice로 PDF를 만든 뒤 Marker",
-        "Marker 가 없습니다" if not marker else "LibreOffice 를 찾지 못했습니다",
-        "setup marker 로 설치" if not marker else "LibreOffice 설치 (https://www.libreoffice.org)")
+        " · ".join([*([] if marker else ["Marker 가 없습니다"]), *([] if soffice else ["LibreOffice 를 찾지 못했습니다"])]),
+        " · ".join([*([] if marker else ["setup marker 로 설치"]), *([] if soffice else ["LibreOffice 설치 (https://www.libreoffice.org)"])]))
 
     problems = []
     if not uv and not py:
