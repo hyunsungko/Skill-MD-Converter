@@ -170,3 +170,9 @@ def test_cli_exit_codes(m, tmp_path, monkeypatch, capsys):
     with pytest.raises(SystemExit) as e:
         doc_to_context.main(["convert", "--engine", "nope", str(src)])
     assert e.value.code == 2
+
+
+def test_hwp_paragraphs_stay_apart_and_tables_keep_their_lines():
+    src = ['제목', '첫 줄', '', '<table>', '<tr><td>가</td></tr>', '</table>', '끝', '| a | b |', '|---|---|', '']
+    want = ['제목', '', '첫 줄', '', '<table>', '<tr><td>가</td></tr>', '</table>', '', '끝', '', '| a | b |', '|---|---|']
+    assert pipeline.spread_paragraphs("\n".join(src)) == "\n".join(want)

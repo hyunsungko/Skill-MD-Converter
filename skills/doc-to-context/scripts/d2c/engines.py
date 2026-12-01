@@ -35,6 +35,7 @@ class MarkerResult:
     pages: list[Page]
     tables: list[int]
     images: Path
+    ocr: tuple[int, ...] = ()  # pages without a text layer
 
 
 def detect_module():
@@ -100,7 +101,8 @@ def run_marker(cfg: Config, pdf: Path, work: Path) -> MarkerResult:
     except (ValueError, KeyError, TypeError) as e:
         raise EngineOutputError(f"Marker 출력을 읽지 못했습니다: {e}") from None
     pages, tables = split_marker_pages(md.read_text(encoding="utf-8"), stats)
-    return MarkerResult(pages, tables, folder)
+    ocr = tuple(n for n, s in enumerate(stats, 1) if s.get("text_extraction_method", "pdftext") != "pdftext")
+    return MarkerResult(pages, tables, folder, ocr)
 
 
 def granite_check(cfg: Config):
@@ -178,7 +180,8 @@ def run_hwp_tool(cfg: Config, src: Path, out: Path) -> str:
         raise EngineUnavailable("hwp-tool이 없습니다. `setup hwp-tool`로 설치하거나 config.json에 hwp_tool 경로를 적으십시오")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.unlink(missing_ok=True)
-    code, tail = run_tree([*cmd, "read", str(src), "-o", str(out)], HWP_TIMEOUT)
+    # direct: without it a failed read is silently handed to another engine, which may be downloaded from npm
+    code, tail = run_tree([*cmd, "read", str(src), "--engine", "direct", "-o", str(out)], HWP_TIMEOUT)
     if code != 0 or not out.is_file():
         raise EngineError(f"hwp-tool이 읽지 못했습니다(exit {code}): {tail.strip()}")
     return out.read_text(encoding="utf-8")

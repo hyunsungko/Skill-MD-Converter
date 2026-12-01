@@ -10,7 +10,7 @@ from .config import Config
 from .setup_engines import GRANITE_MIN_MIB, NEEDED_MIB
 
 SCRIPT = Path(__file__).resolve().parent.parent / "doc_to_context.py"
-MERGED_CELL_NOTE = "병합 셀이 있는 표는 덜 정확할 수 있습니다 (granite가 표를 다시 읽는 단계가 없기 때문)."
+MERGED_CELL_NOTE = "병합 셀이 있는 표는 값이 다른 행이나 열에 붙어 틀리게 나올 수 있습니다 (granite가 표를 다시 읽는 단계가 없기 때문)."
 
 
 def _quote(p: str | Path) -> str:
@@ -93,6 +93,8 @@ def build_report(cfg: Config) -> dict:
     nxt: list[str] = []
     if missing:
         nxt.append(f"{cli} setup {recommend['profile'] if missing == wanted else ' '.join(missing)}")
+        if recommend["profile"] == "full" and missing == wanted:
+            nxt.append(f"{cli} setup light    (granite 없이 Marker와 hwp-tool만. 내려받을 것이 훨씬 적지만 병합 표가 틀리게 나올 수 있습니다)")
         nxt.append("(받을 것과 라이선스를 보여 주고 y 를 물어봅니다. 묻지 않고 하려면 끝에 --yes)")
     else:
         nxt.append(f'{cli} convert "문서.pdf" -o AI_Context')

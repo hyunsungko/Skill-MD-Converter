@@ -45,7 +45,7 @@ def merge(marker_pages: list[Page], tables: list[int], granite: dict[int, str] |
         listed = ", ".join(map(str, tables))
         return Document(marker_pages, [
             f"표가 든 쪽({listed})을 granite 없이 Marker로 읽었습니다. 까닭: {why_not}. "
-            "병합된 표에서 값이 빠지거나 자리가 바뀔 수 있으니 원본과 맞춰 보십시오."
+            "병합된 표는 값이 다른 행이나 열에 붙어 나올 수 있습니다. 표를 쓰기 전에 원본과 맞춰 보십시오."
         ])
     missing = [n for n in tables if n not in granite]
     if missing:

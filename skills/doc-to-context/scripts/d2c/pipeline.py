@@ -13,7 +13,7 @@ HWP_EXTS = {".hwp", ".hwpx"}
 SUPPORTED = {".pdf"} | HWP_EXTS | office.OFFICE_EXTS | office.LEGACY_EXTS
 ENGINES = ("auto", "marker", "granite")
 
-HWP_WARNING = "hwp-tool로 읽었습니다. 자동 번호는 사라지고, 머리말·꼬리말·각주의 글이 본문에 섞여 나올 수 있습니다."
+HWP_WARNING = "hwp-tool로 읽었습니다. 자동 번호와 글머리표는 사라지고, 머리말·꼬리말·각주의 글이 본문에 섞여 나올 수 있습니다."
 
 
 @dataclass
@@ -45,23 +45,45 @@ def collect(paths: list[Path], out: Path) -> list[tuple[Path, str]]:
     return unique
 
 
-def _pdf_route(cfg: Config, pdf: Path, engine: str, work: Path, log) -> tuple[Document, Path | None]:
+def spread_paragraphs(text: str) -> str:
+    """hwp-tool puts one paragraph per line; Markdown would run them together. Tables keep their lines."""
+    out, in_table, previous = [], False, ""
+    for line in text.split("\n"):
+        in_table = in_table or line.startswith("<table")
+        apart = previous.strip() and line.strip() and not in_table and not (previous.startswith("|") and line.startswith("|"))
+        out += ["", line] if apart else [line]
+        if "</table>" in line:
+            in_table = False
+        previous = line
+    return "\n".join(out).strip()
+
+
+def _pdf_pages(cfg: Config, pdf: Path, engine: str, work: Path, log) -> tuple[Document, engines.MarkerResult | None]:
     if engine == "granite":
         done = engines.run_granite(cfg, pdf, None, log=work / "granite.log", on_progress=lambda n, t, p: log(f"  granite {n}/{t} ({p}쪽)"))
         return Document([Page("granite", done[n]) for n in sorted(done)]), None
     log("  Marker로 읽는 중")
     result = engines.run_marker(cfg, pdf, work / "marker")
     if not result.tables:
-        return merge(result.pages, [], None), result.images
+        return merge(result.pages, [], None), result
     if engine == "marker":
-        return merge(result.pages, result.tables, None, "--engine marker로 지정함"), result.images
+        return merge(result.pages, result.tables, None, "--engine marker로 지정함"), result
     granite, why = engines.granite_check(cfg)
     if granite is None:
-        return merge(result.pages, result.tables, None, why), result.images
+        return merge(result.pages, result.tables, None, why), result
     log(f"  표가 든 {len(result.tables)}쪽을 granite로 읽는 중")
     done = engines.run_granite(cfg, pdf, result.tables, log=work / "granite.log",
                                on_progress=lambda n, t, p: log(f"  granite {n}/{t} ({p}쪽)"))
-    return merge(result.pages, result.tables, done), result.images
+    return merge(result.pages, result.tables, done), result
+
+
+def _pdf_route(cfg: Config, pdf: Path, engine: str, work: Path, log) -> tuple[Document, Path | None]:
+    doc, marker = _pdf_pages(cfg, pdf, engine, work, log)
+    if marker is None:
+        return doc, None
+    ocr = [n for n in marker.ocr if doc.pages[n - 1].engine == "marker"]
+    note = [f"글자 정보가 없는 쪽({', '.join(map(str, ocr))})을 그림에서 읽었습니다. 잘못 읽은 글자가 있을 수 있습니다."] if ocr else []
+    return Document(doc.pages, doc.warnings + note), marker.images
 
 
 def _blank_page_warning(doc: Document) -> list[str]:
@@ -79,7 +101,7 @@ def _read(cfg: Config, src: Path, engine: str, work: Path, log) -> tuple[Documen
         warnings = [HWP_WARNING]
         if engine != "auto":
             warnings.append(f"--engine {engine}은 HWP에 적용되지 않습니다. HWP는 hwp-tool만 씁니다.")
-        return Document([Page("hwp-tool", md.strip())], warnings), None
+        return Document([Page("hwp-tool", spread_paragraphs(md))], warnings), None
     pdf = src
     if ext != ".pdf":
         log("  PDF로 바꾸는 중")

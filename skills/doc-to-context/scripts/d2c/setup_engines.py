@@ -360,7 +360,7 @@ def _install_hwp(ctx: Context) -> list[str]:
     script = detect.hwp_tool_script(ctx.cfg)
     sample = script.parent / "data" / "caption_table.hwp"
     out = folder / "smoke.md.tmp"
-    code, text = _run([str(python), str(script), "read", str(sample), "-o", str(out)], ctx.env, timeout=120)
+    code, text = _run([str(python), str(script), "read", str(sample), "--engine", "direct", "-o", str(out)], ctx.env, timeout=120)
     ok = code == 0 and out.is_file() and "표1" in out.read_text(encoding="utf-8", errors="replace")
     if out.exists():
         out.unlink()

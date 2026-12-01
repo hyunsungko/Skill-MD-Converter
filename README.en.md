@@ -68,7 +68,7 @@ cd Skill-MD-Converter
 python skills/doc-to-context/scripts/doc_to_context.py doctor
 ```
 
-On macOS and Linux, use `python3`. Run all commands below inside the repository folder.
+On macOS and Linux, use `python3`. Run all commands below inside the repository folder. The result folder `AI_Context/` is made in the folder you run the command from. To put it elsewhere, add `-o FOLDER` to `convert`.
 
 ## First run
 
@@ -111,7 +111,7 @@ On macOS and Linux, use `python3`. Run all commands below inside the repository 
 - `setup` with no name only prints guidance and exits with code 2.
 - An engine that is already installed correctly is skipped. An install that stopped half way is resumed.
 - Every engine is installed only inside `DOC_TO_CONTEXT_HOME` (see below). Nothing else on the computer is changed.
-- `setup --remove NAME...` deletes that engine's folder. `--remove` accepts only `hwp-tool`, `marker`, and `granite`, not `light` or `full`. It asks first, and it leaves the download cache alone.
+- `setup --remove NAME...` deletes that engine's folder. Add `--yes` to skip the question. `--remove` accepts only `hwp-tool`, `marker`, and `granite`, not `light` or `full`. It asks first, and it leaves the download cache alone.
 - Exit code 0 means done, 1 means the install failed or you declined, and 2 means a wrong name or no way to ask.
 
 ## Configuration by machine
@@ -181,7 +181,7 @@ There are four commands: `doctor`, `setup`, `convert`, and `status`.
 | Option | Meaning | Default |
 |---|---|---|
 | `-o DIR` | Output folder | `AI_Context` |
-| `--merge` | Also join all documents into one file, `ALL.md`. | off |
+| `--merge` | Also join every document in the result folder (including ones not given this time) into one file, `ALL.md`. | off |
 | `--no-images` | Do not save pictures. | off |
 | `--engine marker` or `--engine granite` | Fix the engine that reads PDF. If the fixed engine cannot run, the run ends with an error and does not switch engines. It does not apply to HWP, which only adds a warning. | automatic (`auto`) |
 | `--force` | Convert again even if nothing changed. | off |
@@ -243,7 +243,8 @@ To use an engine that is already installed, write its path in `config.json`. The
 - Headers, footers, footnotes, and text boxes of Word files (`.docx`) are not read.
 - Charts in Office files are not read. PowerPoint charts and SmartArt are not read, and a note marks where a chart was.
 - Office pages with tables are read from a page picture when granite-docling is used. Even if the file holds real text, letters can be misread, so check numbers and proper nouns against the original.
-- HWP automatic numbers are lost. Header, footer, and footnote text mixes into the body. Both are known limits of hwp-tool 0.1.4.
+- HWP files are read only by hwp-tool's direct reader. Very old HWP 3 files fail.
+- HWP automatic numbers and bullets are lost. Header, footer, and footnote text mixes into the body. Both are known limits of hwp-tool 0.1.4.
 - If an engine dies, a page never finishes (it reaches `max_new_tokens`), or the page count does not match, the whole document counts as failed. The tool does not write a partial result.
 
 ## Troubleshooting
