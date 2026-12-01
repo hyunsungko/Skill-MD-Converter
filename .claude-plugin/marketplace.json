@@ -1,0 +1,18 @@
+{
+  "name": "doc-to-context",
+  "owner": {
+    "name": "hyunsungko",
+    "url": "https://github.com/hyunsungko"
+  },
+  "metadata": {
+    "description": "doc-to-context: turn PDF, Office and HWP documents into Markdown that AI can read."
+  },
+  "plugins": [
+    {
+      "name": "doc-to-context",
+      "source": "./",
+      "description": "Convert PDF, Word, PowerPoint, Excel and Korean HWP/HWPX files into structured Markdown. Checks your machine first and installs only the engines you choose.",
+      "category": "productivity"
+    }
+  ]
+}
