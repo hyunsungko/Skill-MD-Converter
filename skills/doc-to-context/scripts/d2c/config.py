@@ -9,7 +9,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-ENGINE_KEYS = ("marker", "granite", "llama_server", "hwp_tool", "browser", "soffice")
+ENGINE_KEYS = ("marker", "granite", "hwp_tool", "browser", "soffice")
 
 
 class ConfigError(Exception):
