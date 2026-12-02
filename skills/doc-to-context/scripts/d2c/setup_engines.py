@@ -341,7 +341,7 @@ def _install_hwp(ctx: Context) -> list[str]:
     folder.mkdir(parents=True, exist_ok=True)
     _clean_leftovers(folder)
     src = folder / "src"
-    if not detect.hwp_tool_script(ctx.cfg).is_file():
+    if _versions(folder).get("commit") != HWP_COMMIT or not detect.hwp_tool_script(ctx.cfg).is_file():
         part = folder / "archive.zip.part"
         say("  보관 파일 받는 중")
         _fetch(HWP_URL, part, HWP_SIZE, "hwp-tool")
