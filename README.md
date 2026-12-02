@@ -38,7 +38,7 @@ PDF, Office, 한글(HWP) 문서를 AI가 읽기 쉬운 Markdown으로 바꿉니�
 **이 프로젝트가 직접 필요로 하는 것**
 - 스크립트를 돌리는 Python 3.10 이상. `scripts/`는 표준 라이브러리만 씁니다.
 - `setup`으로 엔진을 설치하려면 uv 또는 Python 3.11~3.13 중 하나가 있어야 합니다. 둘 다 없으면 `doctor`와 `setup`이 그렇게 알려 줍니다.
-- 설치할 때 인터넷으로 GitHub, PyPI, Hugging Face에서 받습니다.
+- 설치할 때 인터넷으로 GitHub, PyPI, download.pytorch.org(PyTorch), Hugging Face에서 받습니다.
 - granite-docling은 NVIDIA GPU가 필요합니다. 시작 직전에 GPU 빈 메모리가 14000 MiB 이상이어야 하고, `setup granite`는 GPU 전체 메모리가 14000 MiB 이상일 때만 설치합니다.
 - Office 파일(`.docx`, `.pptx`, `.xlsx`)에는 Chrome, Edge, Chromium 중 하나가 있어야 합니다.
 - 옛 형식(`.doc`, `.ppt`, `.xls`)에는 LibreOffice가 있어야 합니다.
