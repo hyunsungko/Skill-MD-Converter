@@ -13,8 +13,6 @@ HWP_EXTS = {".hwp", ".hwpx"}
 SUPPORTED = {".pdf"} | HWP_EXTS | office.OFFICE_EXTS | office.LEGACY_EXTS
 ENGINES = ("auto", "marker", "granite")
 
-HWP_WARNING = "hwp-tool로 읽었습니다. 자동 번호와 글머리표는 사라지고, 머리말·꼬리말·각주의 글이 본문에 섞여 나올 수 있습니다."
-
 
 @dataclass
 class Result:
@@ -98,7 +96,7 @@ def _read(cfg: Config, src: Path, engine: str, work: Path, log) -> tuple[Documen
     ext = src.suffix.lower()
     if ext in HWP_EXTS:
         md = engines.run_hwp_tool(cfg, src, work / "hwp.md")
-        warnings = [HWP_WARNING]
+        warnings = []
         if engine != "auto":
             warnings.append(f"--engine {engine}은 HWP에 적용되지 않습니다. HWP는 hwp-tool만 씁니다.")
         return Document([Page("hwp-tool", spread_paragraphs(md))], warnings), None

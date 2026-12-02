@@ -21,11 +21,11 @@ from pathlib import Path
 from . import detect
 from .config import Config
 
-HWP_COMMIT = "4ac33e798d38ebf7c591ddbe44a4bf5ab3704fbc"  # hyunsungko/hwp-tool 0.1.4
-HWP_VERSION = "0.1.4"
+HWP_COMMIT = "363d9d0d4ee6a08b6e00e5dcf5c76e0c3f8022f0"  # hyunsungko/hwp-tool 0.1.5
+HWP_VERSION = "0.1.5"
 HWP_URL = f"https://github.com/hyunsungko/hwp-tool/archive/{HWP_COMMIT}.zip"
-HWP_SIZE = 8687661
-HWP_SHA256 = "7e1e916327a8b99893bf078d2769f40cd1a4a12a391f420ac5ff4fbc204bc4b2"
+HWP_SIZE = 8719160
+HWP_SHA256 = "619d0339b4a5d9fdb7021ebdefb431513a1677ab1af3f0ba4a3c6cfee7ad5bb9"
 
 MARKER_VERSION = "2.2.0"
 # The combination that was tested. Marker leaves these open, and a newer set has broken an older Marker before.
@@ -268,7 +268,7 @@ RIGHT = {"marker": _marker_right, "granite": _granite_right, "hwp-tool": _hwp_ri
 
 DOWNLOADS = {
     "hwp-tool": [
-        f"GitHub 보관 파일 hyunsungko/hwp-tool 0.1.4 (고정 커밋 {HWP_COMMIT[:7]}, 약 9 MB)",
+        f"GitHub 보관 파일 hyunsungko/hwp-tool {HWP_VERSION} (고정 커밋 {HWP_COMMIT[:7]}, 약 9 MB)",
         "PyPI 패키지: lxml, olefile, pillow (읽기에 쓰는 것만)",
     ],
     "marker": [

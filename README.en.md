@@ -244,7 +244,6 @@ To use an engine that is already installed, write its path in `config.json`. The
 - Charts in Office files are not read. PowerPoint charts and SmartArt are not read, and a note marks where a chart was.
 - Office pages with tables are read from a page picture when granite-docling is used. Even if the file holds real text, letters can be misread, so check numbers and proper nouns against the original.
 - HWP files are read only by hwp-tool's direct reader. Very old HWP 3 files fail.
-- HWP automatic numbers and bullets are lost. Header, footer, and footnote text mixes into the body. Both are known limits of hwp-tool 0.1.4.
 - If an engine dies, a page never finishes (it reaches `max_new_tokens`), or the page count does not match, the whole document counts as failed. The tool does not write a partial result.
 
 ## Troubleshooting
