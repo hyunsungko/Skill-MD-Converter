@@ -38,7 +38,7 @@ The items below are the requirements the engine makers wrote in their own docume
 **What this project itself needs**
 - Python 3.10 or newer to run the script. `scripts/` uses only the standard library.
 - To install engines with `setup`, you need uv or a Python 3.11 to 3.13. If you have neither, `doctor` and `setup` say so.
-- Installing downloads from GitHub, PyPI, and Hugging Face over the internet.
+- Installing downloads from GitHub, PyPI, download.pytorch.org (PyTorch), and Hugging Face over the internet.
 - granite-docling needs an NVIDIA GPU. Just before it starts, at least 14000 MiB of GPU memory must be free, and `setup granite` installs only when the GPU's total memory is 14000 MiB or more.
 - Office files (`.docx`, `.pptx`, `.xlsx`) need Chrome, Edge, or Chromium.
 - Old formats (`.doc`, `.ppt`, `.xls`) need LibreOffice.
