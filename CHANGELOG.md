@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.1
+
+- hwp-tool 0.1.5: HWP and HWPX keep automatic list numbers and bullets. Header and footer text is marked apart from the body, and footnotes become Markdown footnotes. The warning and the README limit about these are removed.
+- README names download.pytorch.org among the install download sources.
+
 ## 3.0.0
 
 - Rebuilt around three engines. Marker reads PDF, granite-docling reads again the PDF pages that contain tables (NVIDIA GPU only), and hwp-tool reads HWP and HWPX. docling is no longer used.

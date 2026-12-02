@@ -189,6 +189,18 @@ def test_leftover_temp_files_from_a_dead_run_are_cleared(world):
     assert sorted(p.name for p in folder.iterdir() if p.name.endswith((".tmp", ".part"))) == []
 
 
+def test_a_newer_pinned_hwp_tool_replaces_the_installed_source(world, monkeypatch):
+    assert se.run(world.cfg, ["hwp-tool"], yes=True) == 0
+    script = detect.hwp_tool_script(world.cfg)
+    script.write_text("# old release", encoding="utf-8")
+    monkeypatch.setattr(se, "HWP_COMMIT", "f" * 40)
+    world.payloads[se.HWP_URL] = world.archive
+    world.fetched.clear()
+    assert se.run(world.cfg, ["hwp-tool"], yes=True) == 0
+    assert world.fetched == [se.HWP_URL]
+    assert detect.hwp_tool_script(world.cfg).read_text(encoding="utf-8").strip() == "# fake"
+
+
 def test_hwp_archive_with_the_wrong_sha256_is_rejected(world, monkeypatch, capsys):
     monkeypatch.setattr(se, "HWP_SHA256", "0" * 64)
     assert se.run(world.cfg, ["hwp-tool"], yes=True) == 1

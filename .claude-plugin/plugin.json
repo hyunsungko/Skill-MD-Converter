@@ -1,6 +1,6 @@
 {
   "name": "doc-to-context",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Convert PDF, Word, PowerPoint, Excel and Korean HWP/HWPX files into structured Markdown that AI can read. Checks what your computer can run, installs only the engines you choose, and records which engine read each page. Works without a GPU.",
   "author": {
     "name": "hyunsungko",
